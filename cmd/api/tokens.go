@@ -130,7 +130,7 @@ func (app *application) requestPasswordResetHandler(c echo.Context) error {
 			Url: app.config.frontend_url,
 		}
 
-		if err := app.mailer.SendPasswordResetEmail(dt); err != nil {
+		if err := app.mailer.SendEmail("pwd_reset", dt); err != nil {
 			slog.Error("error sending password reset email to user", "error", err, "email", user.Email)
 		}
 
@@ -187,7 +187,7 @@ func (app *application) resendActivationHandler(c echo.Context) error {
 			Url: app.config.frontend_url,
 		}
 
-		if err := app.mailer.SendActivateEmail(dt); err != nil {
+		if err := app.mailer.SendEmail("activate", dt); err != nil {
 			slog.Error("error sending reactivate email to user", "error", err, "email", user.Email)
 		}
 	})

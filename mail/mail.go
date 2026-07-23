@@ -24,112 +24,53 @@ func NewMailer(user, pwd, host, port string) *Mailer {
 }
 
 type MailerData struct {
-	Name string
+	Name  string
 	Email string
 	Token string
-	Url string
+	Url   string
 }
 
-func (m *Mailer) SendWelcomeEmail(data MailerData) error {
 
-	tmpl, err := template.New("email").Parse(welcome_template)
+func (m *Mailer) SendEmail(emailType string, data MailerData) error {
+	
+	var subject string
+	var contentTmpl string
+
+	switch emailType {
+	case "welcome":
+		subject = "Welcome to API Manager - Account Activation Required"
+		contentTmpl = welcome_template
+	case "activate":
+		subject = "API Manager - Account Activation Required"
+		contentTmpl = activate_template
+	case "pwd_reset":
+		subject = "Password Reset Request for API Manager"
+		contentTmpl = pwdreset_template
+	case "reset_complete":
+		subject = "Password Changed for API Manager"
+		contentTmpl = completedreset_template
+	default:
+		return fmt.Errorf("invalid email type provided")
+	}
+
+
+	tmpl, err := template.New("mail").Parse(baseLayout)
 	if err != nil {
-		return fmt.Errorf("failed to parse email template: %v", err)
+		return err
+	}
+	tmpl, err = tmpl.Parse(contentTmpl)
+	if err != nil {
+		return err
 	}
 
-	var emailBody bytes.Buffer
-	if err := tmpl.Execute(&emailBody, data); err != nil {
-		return fmt.Errorf("failed to execute email template: %v", err)
+	var body bytes.Buffer
+	if err := tmpl.Execute(&body, data); err != nil {
+		return err
 	}
 
-	recipients := []string{data.Email}
-
-	subject := "Welcome to API Manager - Account Activation Required"
-	msg := fmt.Sprintf("Subject: %s\nTo: %s\nContent-Type: text/html\n\n%s", subject, data.Email, emailBody.String())
+	msg := fmt.Sprintf("Subject: %s\nTo: %s\nContent-Type: text/html\n\n%s",
+		subject, data.Email, body.String())
 
 	auth := smtp.PlainAuth("", m.User, m.Pwd, m.Host)
-	err = smtp.SendMail(m.Host+":"+m.Port, auth, m.User, recipients, []byte(msg))
-	if err != nil {
-		return fmt.Errorf("failed to send email: %v", err)
-	}
-
-	return nil
-}
-
-func (m *Mailer) SendActivateEmail(data MailerData) error {
-
-	tmpl, err := template.New("email").Parse(activate_template)
-	if err != nil {
-		return fmt.Errorf("failed to parse email template: %v", err)
-	}
-
-	var emailBody bytes.Buffer
-	if err := tmpl.Execute(&emailBody, data); err != nil {
-		return fmt.Errorf("failed to execute email template: %v", err)
-	}
-
-	recipients := []string{data.Email}
-
-	subject := "API Manager - Account Activation Required"
-	msg := fmt.Sprintf("Subject: %s\nTo: %s\nContent-Type: text/html\n\n%s", subject, data.Email, emailBody.String())
-
-	auth := smtp.PlainAuth("", m.User, m.Pwd, m.Host)
-	err = smtp.SendMail(m.Host+":"+m.Port, auth, m.User, recipients, []byte(msg))
-	if err != nil {
-		return fmt.Errorf("failed to send email: %v", err)
-	}
-
-	return nil
-}
-
-func (m *Mailer) SendPasswordResetEmail(data MailerData) error {
-
-	tmpl, err := template.New("email").Parse(pwdreset_template)
-	if err != nil {
-		return fmt.Errorf("failed to parse email template: %v", err)
-	}
-
-	var emailBody bytes.Buffer
-	if err := tmpl.Execute(&emailBody, data); err != nil {
-		return fmt.Errorf("failed to execute email template: %v", err)
-	}
-
-	recipients := []string{data.Email}
-
-	subject := "Password Reset Request for API Manager"
-	msg := fmt.Sprintf("Subject: %s\nTo: %s\nContent-Type: text/html\n\n%s", subject, data.Email, emailBody.String())
-
-	auth := smtp.PlainAuth("", m.User, m.Pwd, m.Host)
-	err = smtp.SendMail(m.Host+":"+m.Port, auth, m.User, recipients, []byte(msg))
-	if err != nil {
-		return fmt.Errorf("failed to send email: %v", err)
-	}
-
-	return nil
-}
-
-func (m *Mailer) SendResetCompletedEmail(data MailerData) error {
-
-	tmpl, err := template.New("email").Parse(completedreset_template)
-	if err != nil {
-		return fmt.Errorf("failed to parse email template: %v", err)
-	}
-
-	var emailBody bytes.Buffer
-	if err := tmpl.Execute(&emailBody, data); err != nil {
-		return fmt.Errorf("failed to execute email template: %v", err)
-	}
-
-	recipients := []string{data.Email}
-
-	subject := "Password Changed for API Manager"
-	msg := fmt.Sprintf("Subject: %s\nTo: %s\nContent-Type: text/html\n\n%s", subject, data.Email, emailBody.String())
-
-	auth := smtp.PlainAuth("", m.User, m.Pwd, m.Host)
-	err = smtp.SendMail(m.Host+":"+m.Port, auth, m.User, recipients, []byte(msg))
-	if err != nil {
-		return fmt.Errorf("failed to send email: %v", err)
-	}
-
-	return nil
+	return smtp.SendMail(m.Host+":"+m.Port, auth, m.User, []string{data.Email}, []byte(msg))
 }

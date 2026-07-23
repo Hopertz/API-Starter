@@ -96,7 +96,7 @@ func (app *application) registerUserHandler(c echo.Context) error {
 			Url:   app.config.frontend_url,
 		}
 
-		if err := app.mailer.SendWelcomeEmail(dt); err != nil {
+		if err := app.mailer.SendEmail("welcome", dt); err != nil {
 			slog.Error("error sending welcome email to user", "error", err, "email", args.Email)
 		}
 	})
@@ -248,7 +248,7 @@ func (app *application) resetPasswordHandler(c echo.Context) error {
 			Url:   app.config.frontend_url,
 		}
 
-		if err := app.mailer.SendResetCompletedEmail(dt); err != nil {
+		if err := app.mailer.SendEmail("reset_complete",dt); err != nil {
 			slog.Error("error sending reset complete email to user", "error", err, "email", user.Email)
 		}
 	})
