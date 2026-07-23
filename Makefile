@@ -3,41 +3,32 @@ ifneq (,$(wildcard ./.env))
     export
 endif
 
-
 .PHONY: confirm
 confirm:
 	@echo -n "Are you sure? [y/N] " && read ans && [ $${ans:-N} = y ]
-
 
 .PHONY: run/api
 run/api:
 	@go run ./cmd/api
 
-
-
 .PHONY: db/psql
 db/psql:
-	psql ${DB_DSN}
-
-
+	psql "${DB_DSN}"
 
 .PHONY: db/migrations/new
 db/migrations/new:
 	@echo "Creating migration files for ${name}..."
 	migrate create -ext sql -dir ./db/migrations -seq ${name}
 
-
 .PHONY: db/migrations/up
 db/migrations/up: confirm
 	@echo "Running up migrations..."
-	migrate -database ${DB_DSN} -path ./db/migrations up
+	migrate -database "${DB_DSN}" -path ./db/migrations up
 	
-
 .PHONY: db/migrations/down
-db/migrations/down: confirm
+db/migrations/down:
 	@echo "Running down migrations..."
-	migrate -database ${DB_DSN} -path ./db/migrations down
-
+	migrate -database "${DB_DSN}" -path ./db/migrations down
 
 .PHONY: audit
 audit: vendor
@@ -49,8 +40,6 @@ audit: vendor
 	@echo "Running tests..."
 	go test -race -vet=off ./...
 
-
-
 .PHONY: vendor
 vendor:
 	@echo "Tidying and verifying module dependencies..."
@@ -58,9 +47,7 @@ vendor:
 	go mod verify
 	@echo "Vendoring dependencies..."
 	go mod vendor
-
-
-
+	
 .PHONY: sqlc
 sqlc:
 	sqlc generate
