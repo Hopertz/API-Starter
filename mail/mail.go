@@ -30,35 +30,41 @@ type MailerData struct {
 	Url   string
 }
 
+type emailConfig struct {
+	subject  string
+	template string
+}
+
+var emailMap = map[string]emailConfig{
+	"welcome": {
+		subject:  "Welcome to API Manager - Account Activation Required",
+		template: welcome_template,
+	},
+	"activate": {
+		subject:  "API Manager - Account Activation Required",
+		template: activate_template,
+	},
+	"pwd_reset": {
+		subject:  "Password Reset Request for API Manager",
+		template: pwdreset_template,
+	},
+	"reset_complete": {
+		subject:  "Password Changed for API Manager",
+		template: completedreset_template,
+	},
+}
 
 func (m *Mailer) SendEmail(emailType string, data MailerData) error {
-	
-	var subject string
-	var contentTmpl string
-
-	switch emailType {
-	case "welcome":
-		subject = "Welcome to API Manager - Account Activation Required"
-		contentTmpl = welcome_template
-	case "activate":
-		subject = "API Manager - Account Activation Required"
-		contentTmpl = activate_template
-	case "pwd_reset":
-		subject = "Password Reset Request for API Manager"
-		contentTmpl = pwdreset_template
-	case "reset_complete":
-		subject = "Password Changed for API Manager"
-		contentTmpl = completedreset_template
-	default:
-		return fmt.Errorf("invalid email type provided")
+	config, ok := emailMap[emailType]
+	if !ok {
+		return fmt.Errorf("invalid email type provided: %s", emailType)
 	}
-
 
 	tmpl, err := template.New("mail").Parse(baseLayout)
 	if err != nil {
 		return err
 	}
-	tmpl, err = tmpl.Parse(contentTmpl)
+	tmpl, err = tmpl.Parse(config.template)
 	if err != nil {
 		return err
 	}
@@ -69,7 +75,7 @@ func (m *Mailer) SendEmail(emailType string, data MailerData) error {
 	}
 
 	msg := fmt.Sprintf("Subject: %s\nTo: %s\nContent-Type: text/html\n\n%s",
-		subject, data.Email, body.String())
+		config.subject, data.Email, body.String())
 
 	auth := smtp.PlainAuth("", m.User, m.Pwd, m.Host)
 	return smtp.SendMail(m.Host+":"+m.Port, auth, m.User, []string{data.Email}, []byte(msg))
