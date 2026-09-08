@@ -8,21 +8,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Hopertz/API-Starter/mail"
 	db "github.com/Hopertz/API-Starter/db/sqlc"
+	"github.com/Hopertz/API-Starter/mail"
 	"github.com/labstack/echo/v4"
 	"github.com/nyaruka/phonenumbers"
 )
-
-type SignupData struct {
-	ID    string `json:"id"`
-	Email string `json:"email"`
-	Token string `json:"token"`
-}
-
-type ResetCompleteData struct {
-	Email string `json:"email"`
-}
 
 func (app *application) registerUserHandler(c echo.Context) error {
 
@@ -248,7 +238,7 @@ func (app *application) resetPasswordHandler(c echo.Context) error {
 			Url:   app.config.frontend_url,
 		}
 
-		if err := app.mailer.SendEmail("reset_complete",dt); err != nil {
+		if err := app.mailer.SendEmail("reset_complete", dt); err != nil {
 			slog.Error("error sending reset complete email to user", "error", err, "email", user.Email)
 		}
 	})

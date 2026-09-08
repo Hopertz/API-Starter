@@ -12,16 +12,6 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-type ActivateData struct {
-	Email string `json:"email"`
-	Token string `json:"token"`
-}
-
-type ResetData struct {
-	Email string `json:"email"`
-	Token string `json:"token"`
-}
-
 func (app *application) loginHandler(c echo.Context) error {
 
 	var input struct {
@@ -127,7 +117,7 @@ func (app *application) requestPasswordResetHandler(c echo.Context) error {
 			Name:  user.Name,
 			Email: user.Email,
 			Token: token.Plaintext,
-			Url: app.config.frontend_url,
+			Url:   app.config.frontend_url,
 		}
 
 		if err := app.mailer.SendEmail("pwd_reset", dt); err != nil {
@@ -181,10 +171,10 @@ func (app *application) resendActivationHandler(c echo.Context) error {
 	app.background(func() {
 
 		dt := mail.MailerData{
-			Name: user.Name,
+			Name:  user.Name,
 			Email: user.Email,
 			Token: token.Plaintext,
-			Url: app.config.frontend_url,
+			Url:   app.config.frontend_url,
 		}
 
 		if err := app.mailer.SendEmail("activate", dt); err != nil {
